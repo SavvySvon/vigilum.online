@@ -1,0 +1,8 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -653,3 +653,3 @@
+ 				maxDuration: config.maxDuration,
+-				handler: path.relative(base + ancestor, entry),
++				handler: path.relative(ancestor, entry).split(path.sep).join('/'),
+ 				launcherType: 'Nodejs',

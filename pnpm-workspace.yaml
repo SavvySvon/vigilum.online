@@ -1,0 +1,9 @@
+engineStrict: true
+
+# Remove once node-pre-gyp accepts the patched tar 8 series.
+overrides:
+  '@mapbox/node-pre-gyp@2.0.3>tar': 8.1.8
+
+# The adapter prefixes the drive twice on Windows, writing a host path into the handler.
+patchedDependencies:
+  '@sveltejs/adapter-vercel@7.0.5': patches/adapter-vercel-7.0.5.patch
