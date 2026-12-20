@@ -124,7 +124,7 @@ The renderer checks tile coverage, sample counts, pixel data and five reference 
 
 ### Rendering and FPS
 
-WebGL2 renders bouncing spheres or volumetric liquid. The first frame, periodic samples and final frame must match a frame marker and four CPU reference pixels within the documented tolerances. Render FPS is the difference in completed frame numbers divided by elapsed seconds between matched samples. It can differ from the screen refresh rate.
+WebGL2 renders bouncing spheres or volumetric liquid. The first frame, periodic samples and final frame must match a frame marker and four CPU reference pixels within the documented tolerances. Render FPS is the difference in completed frame numbers divided by elapsed seconds between matched samples. The browser updates the preview separately, so the GPU can finish more frames than your screen displays.
 
 GPU and Combined results store up to 41 matched frame numbers and timestamps in `measured.checkpoints` on the GPU record. History plots up to 40 recent intervals, merging a short final interval for display. The live FPS and milliseconds per frame describe the latest interval. The run average covers the full timed render. Older results without checkpoints have no graph.
 
