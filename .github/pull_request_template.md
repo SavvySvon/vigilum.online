@@ -1,3 +1,5 @@
+<!-- Target staging for contributions. Only promotion PRs from staging target main. -->
+
 ## Change
 
 Explain the problem and how this change addresses it. Link the issue if there is one.

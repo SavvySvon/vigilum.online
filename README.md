@@ -53,7 +53,7 @@ node --version
 pnpm --version
 ```
 
-With Git installed, clone the repository. If you plan to contribute, [fork the repository first](CONTRIBUTING.md#submitting-a-change) and use your fork’s HTTPS URL instead.
+To run the production version locally, clone the repository. To contribute, [create a branch from `staging` in your fork](CONTRIBUTING.md#submitting-a-change) instead, then continue with the dependency installation below.
 
 ```sh
 git clone https://github.com/SavvySvon/vigilum.online.git
