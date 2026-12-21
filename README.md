@@ -27,7 +27,13 @@ A pass covers only the work checked during that run. Vigilum cannot measure temp
 | **RAM**         | You want to check a specific amount of memory                      | How much data the browser wrote and read back, and how many passes finished           |
 | **Combined**    | You want to put the CPU, graphics and RAM under load together      | How long all three workloads overlapped and what each one verified                    |
 
-The site has no accounts, result uploads or analytics client. The hosting provider receives ordinary page requests. See the [safety guidance](src/routes/safety/+page.svelte), [website terms](src/routes/terms/+page.svelte) and [warranty and liability notice](NOTICE.md#testing-risk-and-liability).
+The site has no accounts or result uploads. The hosting provider receives ordinary page requests. See the [safety guidance](src/routes/safety/+page.svelte), [website terms](src/routes/terms/+page.svelte) and [warranty and liability notice](NOTICE.md#testing-risk-and-liability).
+
+## Page views
+
+Only production builds served at `https://www.vigilum.online` load [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart). Local development, preview URLs, `*.vercel.app` and other domains skip the script. The apex domain redirects to the www site.
+
+The [analytics integration](src/lib/analytics.ts) counts the initial page and completed navigations between known pages. It strips query strings and fragments and sends no custom events, benchmark settings, results or History records. See [Privacy](src/routes/privacy/+page.svelte) for what Vercel processes. Blocking the script does not prevent testing.
 
 ## Managing History
 
@@ -124,7 +130,7 @@ The renderer checks tile coverage, sample counts, pixel data and five reference 
 
 ### Rendering and FPS
 
-WebGL2 renders bouncing spheres or volumetric liquid. The first frame, periodic samples and final frame must match a frame marker and four CPU reference pixels within the documented tolerances. Render FPS is the difference in completed frame numbers divided by elapsed seconds between matched samples. It can differ from the screen refresh rate.
+WebGL2 renders bouncing spheres or volumetric liquid. The first frame, periodic samples and final frame must match a frame marker and four CPU reference pixels within the documented tolerances. Render FPS is the difference in completed frame numbers divided by elapsed seconds between matched samples. The browser updates the preview separately, so the GPU can finish more frames than your screen displays.
 
 GPU and Combined results store up to 41 matched frame numbers and timestamps in `measured.checkpoints` on the GPU record. History plots up to 40 recent intervals, merging a short final interval for display. The live FPS and milliseconds per frame describe the latest interval. The run average covers the full timed render. Older results without checkpoints have no graph.
 

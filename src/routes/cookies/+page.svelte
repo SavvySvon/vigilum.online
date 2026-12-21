@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { historyLimit, pageSize } from '#lib/benchmarks/history-limits.ts';
 </script>
 
@@ -6,9 +7,12 @@
 	<h1>Cookies and storage</h1>
 	<h2 class="mt-8">Browser storage</h2>
 	<p class="mt-2 leading-7">
-		Vigilum sets no tracking cookies. IndexedDB stores new runs and the markers used to coordinate
-		History across tabs. Local storage holds your theme and any older runs. Saving also requires Web
-		Locks. Private browsing, storage limits or browser settings can prevent saving.
+		Vigilum sets no tracking cookies. We use cookieless <a href={resolve('/privacy')}>
+			page view analytics
+		</a>
+		on www.vigilum.online. IndexedDB stores new runs and the markers used to coordinate History across
+		tabs. Local storage holds your theme and any older runs. Saving also requires Web Locks. Private browsing,
+		storage limits or browser settings can prevent saving.
 	</p>
 	<h2 class="mt-8">History limits</h2>
 	<p class="mt-2 leading-7">

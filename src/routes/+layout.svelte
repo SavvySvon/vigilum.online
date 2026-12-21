@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import { recordPage } from '#lib/analytics.ts';
 	import { origin, pages } from '#lib/pages.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -111,9 +112,11 @@
 			/* Only this page will change. */
 		}
 	}
-	afterNavigate(() => {
+	afterNavigate(({ from, to }) => {
 		opened = false;
 		historyDialog?.close?.();
+		if (to && page.status === 200 && to.url.pathname !== from?.url.pathname)
+			recordPage(to.url.pathname);
 	});
 </script>
 
