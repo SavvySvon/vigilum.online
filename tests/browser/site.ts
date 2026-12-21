@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'vite';
 import { chromium, type Browser, type Page } from 'playwright-core';
+import { origin as production } from '../../src/lib/pages.ts';
 import {
 	assertCleared,
 	delayedHistory,
@@ -12,6 +13,81 @@ import {
 
 const origin = 'http://127.0.0.1:43921';
 assert.equal(process.argv.length, 2);
+
+async function checkAnalytics(browser: Browser) {
+	const page = await browser.newPage({ serviceWorkers: 'block' });
+	const scripts: string[] = [];
+	const views: unknown[] = [];
+	let blocked = false;
+	// Serve every hostname from local preview. No analytics requests leave the browser.
+	await page.route('**/*', async (route) => {
+		const request = route.request();
+		const url = new URL(request.url());
+		if (url.pathname === '/_vercel/insights/script.js') {
+			scripts.push(url.origin);
+			if (blocked) return route.abort();
+			return route.fulfill({
+				contentType: 'text/javascript',
+				body: `
+					let filter;
+					window.va = (command, data) => {
+						if (command === 'beforeSend') filter = data;
+						if (command !== 'pageview') return;
+						const event = filter({type: command, url: location.href});
+						if (event) fetch('/_vercel/insights/view', {
+							method: 'POST', body: JSON.stringify({ event, data })
+						});
+					};
+					for (const args of window.vaq) window.va(...args);
+				`
+			});
+		}
+		if (request.method() !== 'GET') {
+			const body: unknown = request.postDataJSON();
+			views.push({ endpoint: url.href, body });
+			return route.fulfill({ status: 204 });
+		}
+		const response = await page.request.get(origin + url.pathname + url.search, {
+			maxRedirects: 0
+		});
+		await route.fulfill({ response });
+	});
+	for (const host of [
+		'https://vigilum.online',
+		'https://vigilum-online.vercel.app',
+		'https://staging.vigilum.online',
+		'https://www.vigilum.online.example.org',
+		production + ':8443',
+		'http://www.vigilum.online'
+	]) {
+		await page.goto(host);
+		await page.locator('.mast.interactive').waitFor();
+	}
+	assert.deepEqual(scripts, []);
+	assert.deepEqual(views, []);
+	const viewSent = () => page.waitForResponse(production + '/_vercel/insights/view');
+	await Promise.all([viewSent(), page.goto(production + '/?private=value#fragment')]);
+	await Promise.all([viewSent(), page.locator('header a[href="/cpu"]').click()]);
+	await Promise.all([viewSent(), page.goBack()]);
+	assert.deepEqual(scripts, [production]);
+	assert.equal(await page.locator('script[data-disable-auto-track="1"]').count(), 1);
+	assert.deepEqual(
+		views,
+		['/', '/cpu', '/'].map((path) => ({
+			endpoint: production + '/_vercel/insights/view',
+			body: { event: { type: 'pageview', url: production + path }, data: { path, route: path } }
+		}))
+	);
+	blocked = true;
+	await page.goto(production + '/privacy');
+	await page.locator('.mast.interactive').waitFor();
+	await page.locator('header a[href="/ram"]').click();
+	await page.locator('header a[href="/ram"][aria-current="page"]').waitFor();
+	assert.equal(scripts.length, 2);
+	assert.equal(views.length, 3);
+	await page.close();
+	console.log('Production-only page views, URL filtering and blocked analytics passed');
+}
 
 async function checkSecurity(page: Page, errors: string[]) {
 	page.on('console', (message) => {
@@ -658,6 +734,7 @@ const server = await preview({
 try {
 	const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'msedge' });
 	try {
+		await checkAnalytics(browser);
 		await exercise(browser);
 		await sessions(browser);
 		await historyCapacity(browser);
